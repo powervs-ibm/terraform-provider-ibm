@@ -1005,6 +1005,9 @@ func resourceIBMPIInstanceRead(ctx context.Context, d *schema.ResourceData, meta
 			vpmemVolumesAttributes = append(vpmemVolumesAttributes, vpmemVol)
 		}
 	}
+	d.Set(Attr_VPMEMVolumes, vpmemVolumes)
+	d.Set(Arg_SapHANAAffinityAction, powervmdata.SapHANAAffinityAction)
+	d.Set(Attr_SapHANAAffinityComplianceStatus, powervmdata.SapHANAAffinityComplianceStatus)
 	d.Set(Attr_VPMEMVolumes, vpmemVolumesAttributes)
 	d.Set(Arg_AllowRemoteRestart, powervmdata.AllowRemoteRestart)
 
