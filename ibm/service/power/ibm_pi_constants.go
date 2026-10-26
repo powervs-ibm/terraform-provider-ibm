@@ -27,6 +27,7 @@ const (
 	Arg_CaptureVolumeIDs                     = "pi_capture_volume_ids"
 	Arg_ChapName                             = "pi_chap_name"
 	Arg_ChapPassword                         = "pi_chap_password"
+	Arg_ChapSecret                           = "pi_chap_secret"
 	Arg_Cidr                                 = "pi_cidr"
 	Arg_CloudConnectionClassicEnabled        = "pi_cloud_connection_classic_enabled"
 	Arg_CloudConnectionGlobalRouting         = "pi_cloud_connection_global_routing"
