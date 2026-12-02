@@ -1005,7 +1005,7 @@ func resourceIBMPIInstanceRead(ctx context.Context, d *schema.ResourceData, meta
 			vpmemVolumesAttributes = append(vpmemVolumesAttributes, vpmemVol)
 		}
 	}
-	d.Set(Attr_VPMEMVolumes, vpmemVolumes)
+	d.Set(Attr_VPMEMVolumes, vpmemVolumesAttributes)
 	d.Set(Arg_SapHANAAffinityAction, powervmdata.SapHANAAffinityAction)
 	d.Set(Attr_SapHANAAffinityComplianceStatus, powervmdata.SapHANAAffinityComplianceStatus)
 	d.Set(Attr_VPMEMVolumes, vpmemVolumesAttributes)
@@ -2067,7 +2067,7 @@ func expandPVMNetworks(networks []any) []*models.PVMInstanceAddNetwork {
 		network := v.(map[string]any)
 		pvmInstanceNetwork := &models.PVMInstanceAddNetwork{
 			IPAddress:               network[Attr_IPAddress].(string),
-			NetworkID:               flex.PtrToString(network[Attr_NetworkID].(string)),
+			NetworkID:               network[Attr_NetworkID].(string),
 			NetworkSecurityGroupIDs: flex.ExpandStringList((network[Attr_NetworkSecurityGroupIDs].(*schema.Set)).List()),
 		}
 		pvmNetworks = append(pvmNetworks, pvmInstanceNetwork)
