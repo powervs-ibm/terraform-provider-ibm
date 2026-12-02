@@ -459,9 +459,7 @@ func resourceIBMPIInstanceSnapshotV2Read(ctx context.Context, d *schema.Resource
 		d.Set(Arg_SnapshotName, *snapshotData.Name)
 	}
 
-	if snapshotData.RemotePeerSnapshot != nil {
-		d.Set(Attr_RemotePeerSnapshot, flattenRemotePeerSnapshotV2(snapshotData.RemotePeerSnapshot))
-	}
+	d.Set(Attr_RemotePeerSnapshot, flattenRemotePeerSnapshotV2(snapshotData.RemotePeerSnapshot))
 
 	if snapshotData.SafeToUnquiesceDate != nil {
 		d.Set(Attr_SafeToUnquiesceDate, snapshotData.SafeToUnquiesceDate.String())
@@ -475,13 +473,11 @@ func resourceIBMPIInstanceSnapshotV2Read(ctx context.Context, d *schema.Resource
 		d.Set(Attr_ZonalCompletionDate, snapshotData.ZonalCompletionDate.String())
 	}
 
-	if snapshotData.AggregatedSnapshotUsage != nil {
-		usage := make(map[string]any, len(snapshotData.AggregatedSnapshotUsage))
-		for k, v := range snapshotData.AggregatedSnapshotUsage {
-			usage[k] = v
-		}
-		d.Set(Attr_AggregatedSnapshotUsage, usage)
+	usage := make(map[string]any, len(snapshotData.AggregatedSnapshotUsage))
+	for k, v := range snapshotData.AggregatedSnapshotUsage {
+		usage[k] = v
 	}
+	d.Set(Attr_AggregatedSnapshotUsage, usage)
 
 	if snapshotData.Crn != nil {
 		d.Set(Attr_CRN, string(*snapshotData.Crn))
@@ -655,7 +651,7 @@ func flattenCopyVolumesV2(list []*models.CopyVolume) []map[string]any {
 
 func flattenRemotePeerSnapshotV2(rps *models.RemotePeerSnapshot) []map[string]any {
 	if rps == nil {
-		return nil
+		return []map[string]any{}
 	}
 	m := map[string]any{
 		Attr_StatusDetail: rps.StatusDetail,
