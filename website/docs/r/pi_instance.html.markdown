@@ -235,5 +235,5 @@ The `ibm_pi_instance` can be imported using `pi_cloud_instance_id` and `instance
 ### Example
 
 ```bash
-terraform import ibm_pi_instance.example d7bec597-4726-451f-8a63-e62e6f19c32c/cea6651a-bc0a-4438-9f8a-a0770b112ebb
+terraform import ibm_pi_instance.example d7bec597-4726-451f-8a63-e62e6f19c32c/cea6651a-bc0a-4438-9f8a-a0770b112ebb 
 ```
