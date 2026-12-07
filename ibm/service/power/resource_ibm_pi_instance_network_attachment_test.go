@@ -22,6 +22,7 @@ import (
 func TestAccIBMPIInstanceNetworkAttachmentBasic(t *testing.T) {
 	attachmentRes := "ibm_pi_instance_network_attachment.example"
 	instanceRes := "ibm_pi_instance.power_instance"
+	vniRes := "ibm_is_virtual_network_interface.vni"
 	name := fmt.Sprintf("tf-pi-instnetattachment-%d", acctest.RandIntRange(10, 100))
 
 	resource.Test(t, resource.TestCase{
@@ -30,11 +31,12 @@ func TestAccIBMPIInstanceNetworkAttachmentBasic(t *testing.T) {
 		CheckDestroy: testAccCheckIBMPIInstanceNetworkAttachmentDestroy,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCheckIBMPIInstanceNetworkAttachmentConfig(name, 10),
+				Config: testAccCheckIBMPIInstanceNetworkAttachmentConfig(name, 1),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIBMPIInstanceExists(instanceRes),
 					testAccCheckIBMPIInstanceNetworkAttachmentExists(attachmentRes),
-					resource.TestCheckResourceAttr(attachmentRes, "vpc_virtual_network_interface.0.bandwidth", "10"),
+					resource.TestCheckResourceAttrPair(attachmentRes, "vpc_virtual_network_interface.0.crn", vniRes, "crn"),
+					resource.TestCheckResourceAttr(attachmentRes, "vpc_virtual_network_interface.0.bandwidth", "1"),
 					resource.TestCheckResourceAttrSet(attachmentRes, "vpc_virtual_network_interface.0.ip_address"),
 					resource.TestCheckResourceAttrSet(attachmentRes, "vpc_virtual_network_interface.0.mac_address"),
 					resource.TestCheckResourceAttrSet(attachmentRes, "network_attachment_id"),
@@ -43,40 +45,63 @@ func TestAccIBMPIInstanceNetworkAttachmentBasic(t *testing.T) {
 			{
 				// Bandwidth is updatable in place via PUT, so this step should not
 				// force recreation of the network attachment.
-				Config: testAccCheckIBMPIInstanceNetworkAttachmentConfig(name, 20),
+				Config: testAccCheckIBMPIInstanceNetworkAttachmentConfig(name, 5),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIBMPIInstanceExists(instanceRes),
 					testAccCheckIBMPIInstanceNetworkAttachmentExists(attachmentRes),
-					resource.TestCheckResourceAttr(attachmentRes, "vpc_virtual_network_interface.0.bandwidth", "20"),
+					resource.TestCheckResourceAttr(attachmentRes, "vpc_virtual_network_interface.0.bandwidth", "5"),
 				),
 			},
 		},
 	})
 }
 
-func testAccCheckIBMPIInstanceNetworkAttachmentConfig(name string, bandwidth int) string {
+// testAccCheckIBMPIInstanceNetworkAttachmentBaseConfig creates everything a network
+// attachment needs: a VPC, a subnet in acc.Pi_vpc_zone and an unbound VPC Virtual
+// Network Interface, plus the PVM instance to attach it to.
+func testAccCheckIBMPIInstanceNetworkAttachmentBaseConfig(name string) string {
 	return fmt.Sprintf(`
+	resource "ibm_is_vpc" "vpc" {
+		name = "%[1]s-vpc"
+	}
+	resource "ibm_is_subnet" "subnet" {
+		name                     = "%[1]s-subnet"
+		vpc                      = ibm_is_vpc.vpc.id
+		zone                     = "%[2]s"
+		total_ipv4_address_count = 16
+	}
+	resource "ibm_is_virtual_network_interface" "vni" {
+		name                      = "%[1]s-vni"
+		allow_ip_spoofing         = false
+		enable_infrastructure_nat = true
+		subnet                    = ibm_is_subnet.subnet.id
+	}
 	resource "ibm_pi_instance" "power_instance" {
-		pi_cloud_instance_id = "%[1]s"
+		pi_cloud_instance_id = "%[3]s"
 		pi_memory             = "2"
 		pi_processors         = "0.25"
-		pi_instance_name      = "%[2]s"
+		pi_instance_name      = "%[1]s"
 		pi_proc_type          = "shared"
-		pi_image_id           = "%[3]s"
+		pi_image_id           = "%[4]s"
 		pi_sys_type           = "s1022"
 		pi_network {
-			network_id = "%[4]s"
+			network_id = "%[5]s"
 		}
 	}
+	`, name, acc.Pi_vpc_zone, acc.Pi_cloud_instance_id, acc.Pi_image, acc.Pi_network_id)
+}
+
+func testAccCheckIBMPIInstanceNetworkAttachmentConfig(name string, bandwidth int) string {
+	return testAccCheckIBMPIInstanceNetworkAttachmentBaseConfig(name) + fmt.Sprintf(`
 	resource "ibm_pi_instance_network_attachment" "example" {
 		pi_cloud_instance_id = "%[1]s"
 		pi_instance_id       = ibm_pi_instance.power_instance.instance_id
 		vpc_virtual_network_interface {
-			crn       = "%[5]s"
-			bandwidth = %[6]d
+			crn       = ibm_is_virtual_network_interface.vni.crn
+			bandwidth = %[2]d
 		}
 	}
-	`, acc.Pi_cloud_instance_id, name, acc.Pi_image, acc.Pi_network_id, acc.Pi_external_network_interface_crn, bandwidth)
+	`, acc.Pi_cloud_instance_id, bandwidth)
 }
 
 // testAccCheckIBMPIInstanceNetworkAttachmentExists confirms, via a direct API call,

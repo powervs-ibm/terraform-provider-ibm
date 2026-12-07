@@ -20,6 +20,10 @@ import (
 	"github.com/IBM-Cloud/terraform-provider-ibm/ibm/flex"
 )
 
+// networkAttachmentBandwidthValues are the bandwidths, in Gbps, that the API accepts
+// for a VPC Virtual Network Interface network attachment.
+var networkAttachmentBandwidthValues = []int{1, 5, 10, 25, 50, 75, 100}
+
 func ResourceIBMPIInstanceNetworkAttachment() *schema.Resource {
 	return &schema.Resource{
 		CreateContext: resourceIBMPIInstanceNetworkAttachmentCreate,
@@ -67,10 +71,10 @@ func ResourceIBMPIInstanceNetworkAttachment() *schema.Resource {
 					Schema: map[string]*schema.Schema{
 						Attr_Bandwidth: {
 							Computed:     true,
-							Description:  "Bandwidth in Gbps for the network interface. Valid range is 1 to 100. Default is 1.",
+							Description:  "Bandwidth in Gbps for the network interface. Allowable values are: 1, 5, 10, 25, 50, 75, 100. Default is 1.",
 							Optional:     true,
 							Type:         schema.TypeInt,
-							ValidateFunc: validation.IntBetween(1, 100),
+							ValidateFunc: validation.IntInSlice(networkAttachmentBandwidthValues),
 						},
 						Attr_CRN: {
 							Description: "CRN of the VPC Virtual Network Interface to attach.",

@@ -304,6 +304,7 @@ var (
 	Pi_volume_name                    string
 	Pi_volume_onboarding_id           string
 	Pi_volume_onboarding_source_crn   string
+	Pi_vpc_zone                       string
 	PiCloudConnectionName             string
 	PiStoragePool                     string
 	PiStorageType                     string
@@ -1451,6 +1452,12 @@ func init() {
 	if Pi_volume_onboarding_source_crn == "" {
 		Pi_volume_onboarding_source_crn = "terraform-test-power"
 		fmt.Println("[INFO] Set the environment variable PI_VOLUME_ONBARDING_SOURCE_CRN for testing ibm_pi_volume_onboarding resource else it is set to default value 'terraform-test-power'")
+	}
+
+	Pi_vpc_zone = os.Getenv("PI_VPC_ZONE")
+	if Pi_vpc_zone == "" {
+		Pi_vpc_zone = "us-south-2"
+		fmt.Println("[INFO] Set the environment variable PI_VPC_ZONE for testing ibm_pi_instance_network_attachment resource. The test creates the VPC subnet and VPC Virtual Network Interface in this zone, else it is set to default value 'us-south-2'")
 	}
 
 	Pi_auxiliary_volume_name = os.Getenv("PI_AUXILIARY_VOLUME_NAME")

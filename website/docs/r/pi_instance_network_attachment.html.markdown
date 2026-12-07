@@ -21,7 +21,38 @@ resource "ibm_pi_instance_network_attachment" "example" {
   pi_name               = "<name of the network attachment>"
   vpc_virtual_network_interface {
     crn       = "<crn of the VPC Virtual Network Interface>"
-    bandwidth = 10
+    bandwidth = 1
+  }
+}
+```
+
+The following example creates the VPC Virtual Network Interface with the `ibm_is_*` resources and attaches it to an instance, so that Terraform manages both:
+
+```terraform
+resource "ibm_is_vpc" "example" {
+  name = "example-vpc"
+}
+
+resource "ibm_is_subnet" "example" {
+  name                     = "example-subnet"
+  vpc                      = ibm_is_vpc.example.id
+  zone                     = "us-south-2"
+  total_ipv4_address_count = 16
+}
+
+resource "ibm_is_virtual_network_interface" "example" {
+  name                      = "example-vni"
+  allow_ip_spoofing         = false
+  enable_infrastructure_nat = true
+  subnet                    = ibm_is_subnet.example.id
+}
+
+resource "ibm_pi_instance_network_attachment" "example" {
+  pi_cloud_instance_id = "<value of the service instance id>"
+  pi_instance_id       = "<value of the instance id>"
+  vpc_virtual_network_interface {
+    crn       = ibm_is_virtual_network_interface.example.crn
+    bandwidth = 1
   }
 }
 ```
@@ -60,7 +91,7 @@ Review the argument references that you can specify for your resource.
 - `vpc_virtual_network_interface` - (Required, Forces new resource, List) The VPC Virtual Network Interface to attach.
 
   Nested scheme for `vpc_virtual_network_interface`:
-  - `bandwidth` - (Optional, Integer) Bandwidth in Gbps for the network interface. Valid range is 1 to 100. Default is 1.
+  - `bandwidth` - (Optional, Integer) Bandwidth in Gbps for the network interface. Allowable values are: `1`, `5`, `10`, `25`, `50`, `75`, `100`. Default is `1`.
   - `crn` - (Required, Forces new resource, String) CRN of the VPC Virtual Network Interface to attach.
 
 ## Attribute Reference
@@ -75,6 +106,7 @@ In addition to all argument reference list, you can access the following attribu
   Nested scheme for `vpc_virtual_network_interface`:
   - `ip_address` - (String) The IP address of the network interface.
   - `mac_address` - (String) The MAC address of the network interface.
+  - `name` - (String) The name for the network interface.
 
 ## Import
 
