@@ -497,6 +497,7 @@ const (
 	Attr_Primary                             = "primary"
 	Attr_PrimaryRole                         = "primary_role"
 	Attr_PrimaryWorkspace                    = "primary_workspace"
+	Attr_PrivateURL                          = "private_url"
 	Attr_Processors                          = "processors"
 	Attr_ProcType                            = "proctype"
 	Attr_Product                             = "product"

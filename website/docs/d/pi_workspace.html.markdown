@@ -68,6 +68,7 @@ In addition to all argument reference listed, you can access the following attri
 - `pi_workspace_location` - (Map) Workspace location.
 
     Nested schema for `Workspace location`:
+  - `private_url` - (String) Workspace location region private (service endpoint) url. Empty when no private url is available.  
   - `region` - (String) Workspace location region zone.
   - `type` - (String) Workspace location region type.
   - `url`- (String) Workspace location region url.

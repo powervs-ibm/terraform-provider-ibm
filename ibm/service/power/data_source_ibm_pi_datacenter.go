@@ -207,9 +207,10 @@ func dataSourceIBMPIDatacenterRead(ctx context.Context, d *schema.ResourceData, 
 	d.SetId(genID)
 	d.Set(Attr_DatacenterCapabilities, dcData.Capabilities)
 	dclocation := map[string]any{
-		Attr_Region: *dcData.Location.Region,
-		Attr_Type:   *dcData.Location.Type,
-		Attr_URL:    *dcData.Location.URL,
+		Attr_PrivateURL: dcData.Location.PrivateURL,
+		Attr_Region:     *dcData.Location.Region,
+		Attr_Type:       *dcData.Location.Type,
+		Attr_URL:        *dcData.Location.URL,
 	}
 	d.Set(Attr_DatacenterHref, dcData.Href)
 	d.Set(Attr_DatacenterLocation, flex.Flatten(dclocation))

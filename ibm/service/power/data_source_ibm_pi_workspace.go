@@ -156,9 +156,10 @@ func dataSourceIBMPIWorkspaceRead(ctx context.Context, d *schema.ResourceData, m
 
 	d.Set(Attr_WorkspaceDetails, wsDetails)
 	wsLocation := map[string]interface{}{
-		Attr_Region: *wsData.Location.Region,
-		Attr_Type:   wsData.Location.Type,
-		Attr_URL:    wsData.Location.URL,
+		Attr_PrivateURL: wsData.Location.PrivateURL,
+		Attr_Region:     *wsData.Location.Region,
+		Attr_Type:       wsData.Location.Type,
+		Attr_URL:        wsData.Location.URL,
 	}
 	d.Set(Attr_WorkspaceLocation, flex.Flatten(wsLocation))
 	d.SetId(*wsData.ID)

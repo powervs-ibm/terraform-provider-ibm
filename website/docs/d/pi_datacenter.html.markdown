@@ -88,6 +88,7 @@ In addition to all argument reference list, you can access the following attribu
 - `pi_datacenter_location` - (Map) Datacenter location.
 
     Nested schema for `pi_datacenter_location`:
+  - `private_url` - (String) Datacenter location region private (service endpoint) url. Empty when no private url is available.
   - `region` - (String) Datacenter location region zone.
   - `type` - (String) Datacenter location region type.
   - `url`- (String) Datacenter location region url.
