@@ -723,8 +723,6 @@ const (
 	Network_Interface          = "network-interface"
 	None                       = "none"
 	NSG                        = "network-security-group"
-	ZonalOnly                  = "zonal_only"
-	ZonalWithRegional          = "zonal_with_regional"
 	OK                         = "OK"
 	Outbound_Only              = "outbound-only"
 	PER                        = "power-edge-router"
