@@ -258,6 +258,7 @@ var (
 	Pi_auxiliary_volume_name          string
 	Pi_cloud_instance_id              string
 	Pi_dhcp_id                        string
+	Pi_external_network_interface_crn string
 	Pi_host_group_id                  string
 	Pi_host_id                        string
 	Pi_image                          string
@@ -303,6 +304,7 @@ var (
 	Pi_volume_name                    string
 	Pi_volume_onboarding_id           string
 	Pi_volume_onboarding_source_crn   string
+	Pi_vpc_zone                       string
 	PiCloudConnectionName             string
 	PiStoragePool                     string
 	PiStorageType                     string
@@ -1452,6 +1454,12 @@ func init() {
 		fmt.Println("[INFO] Set the environment variable PI_VOLUME_ONBARDING_SOURCE_CRN for testing ibm_pi_volume_onboarding resource else it is set to default value 'terraform-test-power'")
 	}
 
+	Pi_vpc_zone = os.Getenv("PI_VPC_ZONE")
+	if Pi_vpc_zone == "" {
+		Pi_vpc_zone = "us-south-2"
+		fmt.Println("[INFO] Set the environment variable PI_VPC_ZONE for testing ibm_pi_instance_network_attachment resource. The test creates the VPC subnet and VPC Virtual Network Interface in this zone, else it is set to default value 'us-south-2'")
+	}
+
 	Pi_auxiliary_volume_name = os.Getenv("PI_AUXILIARY_VOLUME_NAME")
 	if Pi_auxiliary_volume_name == "" {
 		Pi_auxiliary_volume_name = "terraform-test-power"
@@ -1642,6 +1650,12 @@ func init() {
 	if Pi_network_address_group_id == "" {
 		Pi_network_address_group_id = "terraform-test-power"
 		fmt.Println("[INFO] Set the environment variable PI_NETWORK_ADDRESS_GROUP_ID for testing ibm_pi_network_address_group data source else it is set to default value 'terraform-test-power'")
+	}
+
+	Pi_external_network_interface_crn = os.Getenv("PI_EXTERNAL_NETWORK_INTERFACE_CRN")
+	if Pi_external_network_interface_crn == "" {
+		Pi_external_network_interface_crn = "terraform-test-power"
+		fmt.Println("[INFO] Set the environment variable PI_EXTERNAL_NETWORK_INTERFACE_CRN for testing ibm_pi_instance resource with a VPC Virtual Network Interface else it is set to default value 'terraform-test-power'")
 	}
 
 	WorkspaceID = os.Getenv("SCHEMATICS_WORKSPACE_ID")
